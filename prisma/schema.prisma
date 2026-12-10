@@ -1,0 +1,21 @@
+// Modelo de datos del almacén de motos.
+// Prisma crea la tabla "productos" con: npm run prisma:migrate
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/infrastructure/persistence/prisma/generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Producto {
+  id          Int     @id @default(autoincrement())
+  nombre      String  @db.VarChar(120)
+  descripcion String  @db.VarChar(500)
+  precio      Decimal @db.Decimal(12, 2)
+
+  @@map("productos")
+}

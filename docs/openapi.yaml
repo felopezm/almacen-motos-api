@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: Almacén de Motos API
+  version: 1.0.0
+  description: |
+    CRUD de productos de un almacén de motos (cascos, aceites, llantas, repuestos...).
+    Todas las rutas de /api/productos requieren el header **x-api-key**.
+    Pulsa **Authorize** y escribe la API key del archivo .env.
+servers:
+  - url: http://localhost:3000
+security:
+  - ApiKey: []
+tags:
+  - name: Productos
+paths:
+  /api/productos:
+    get:
+      tags: [Productos]
+      summary: Listar todos los productos
+      responses:
+        '200':
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Producto' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+    post:
+      tags: [Productos]
+      summary: Crear un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductoEntrada' }
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Producto' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+  /api/productos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, example: 1 }
+    get:
+      tags: [Productos]
+      summary: Obtener un producto por id
+      responses:
+        '200':
+          description: Producto encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Producto' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Productos]
+      summary: Actualizar un producto (todos los campos)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductoEntrada' }
+            example:
+              nombre: Casco integral LS2 Rapid II
+              descripcion: Casco certificado DOT, talla L, color negro mate (nueva referencia)
+              precio: 429900
+      responses:
+        '200':
+          description: Producto actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Producto' }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      tags: [Productos]
+      summary: Eliminar un producto
+      responses:
+        '204': { description: Producto eliminado (sin contenido) }
+        '400': { $ref: '#/components/responses/DatosInvalidos' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+  schemas:
+    ProductoEntrada:
+      type: object
+      required: [nombre, descripcion, precio]
+      properties:
+        nombre: { type: string, maxLength: 120, example: Casco integral LS2 Rapid }
+        descripcion: { type: string, maxLength: 500, example: Casco certificado DOT, talla M, color negro mate }
+        precio: { type: number, exclusiveMinimum: true, minimum: 0, example: 389900 }
+    Producto:
+      allOf:
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+        - $ref: '#/components/schemas/ProductoEntrada'
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            codigo: { type: string }
+            mensaje: { type: string }
+            detalles:
+              type: array
+              items:
+                type: object
+                properties:
+                  campo: { type: string }
+                  mensaje: { type: string }
+  responses:
+    DatosInvalidos:
+      description: Datos inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: DATOS_INVALIDOS, mensaje: El precio debe ser un número mayor que 0 } }
+    NoAutorizado:
+      description: API key ausente o inválida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: NO_AUTORIZADO, mensaje: API key ausente o inválida } }
+    NoEncontrado:
+      description: El producto no existe
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { codigo: PRODUCTO_NO_ENCONTRADO, mensaje: No existe un producto con id 99 } }
