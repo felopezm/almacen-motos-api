@@ -112,7 +112,7 @@ Requisitos: Node.js 20.19 o superior y una cuenta gratuita en [Supabase](https:/
    npm run prisma:migrate -- --name init
    npm run db:seed        # opcional: carga 5 productos de ejemplo
    ```
-4. **Arrancar el servidor:**
+4. **Arrancar el servidor: **
    ```bash
    npm run dev
    ```
