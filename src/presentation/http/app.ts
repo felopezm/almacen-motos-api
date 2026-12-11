@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
@@ -22,7 +22,9 @@ export function createApp(mediator: Mediator, apiKey: string) {
     res.json({ estado: 'ok' });
   });
   const openapi = parse(readFileSync(resolve(process.cwd(), 'docs/openapi.yaml'), 'utf8'));
-  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
+  // Estáticos de Swagger UI servidos explícitamente para que Vercel los incluya en la función.
+  const swaggerAssets = join(process.cwd(), 'node_modules', 'swagger-ui-dist');
+  app.use('/docs', express.static(swaggerAssets, { index: false }), swaggerUi.serve, swaggerUi.setup(openapi));
 
   // Rutas protegidas con API key
   app.use('/api/productos', requireApiKey(apiKey), productsRouter(new ProductController(mediator)));
