@@ -3,4 +3,4 @@ dist/
 coverage/
 .env
 src/infrastructure/persistence/prisma/generated/
-.DS_Store
+.DS_Store 
