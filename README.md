@@ -5,6 +5,7 @@ Permite crear, listar, consultar, actualizar y eliminar productos (CRUD).
 
 **Stack:** Express.js 5 · TypeScript · Prisma ORM 7 · PostgreSQL en Supabase · Vitest · Swagger
 
+
 ## Arquitectura
 
 El proyecto usa **arquitectura hexagonal** organizada en 4 capas, con **CQRS** y un **mediator** propio.
